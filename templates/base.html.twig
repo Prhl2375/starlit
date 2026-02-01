@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Welcome{% endblock %}</title>
+    {% block stylesheets %}
+        {{ encore_entry_link_tags('app') }}
+    {% endblock %}
+</head>
+<body>
+    <header class="header">
+        <div class="header__logo">
+            <a href="/" style="text-decoration: none; color: inherit;">Starlit</a>
+        </div>
+        <nav class="header__nav">
+            <a href="/admin">Admin</a>
+        </nav>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <h2 class="sidebar__title">Categories</h2>
+            <ul class="sidebar__menu">
+                {% for category in categories_service.headerCategories %}
+                    <li class="sidebar__item {{ active_category|default('') == category.slug ? 'active' : '' }}">
+                        <a href="/category/{{ category.slug }}" class="sidebar__link">
+                            <span class="sidebar__icon">
+                                {% if category.icon == 'laptop' %}💻
+                                {% elseif category.icon == 'shirt' %}👕
+                                {% elseif category.icon == 'home' %}🏠
+                                {% elseif category.icon == 'trophy' %}🏆
+                                {% elseif category.icon == 'book' %}📚
+                                {% else %}📁
+                                {% endif %}
+                            </span>
+                            {{ category.name }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </aside>
+
+        <main class="main">
+            <div class="main__content">
+                {% block body %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer">
+        &copy; {{ 'now'|date('Y') }} Starlit. All rights reserved.
+    </footer>
+
+    {% block javascripts %}
+        {{ encore_entry_script_tags('app') }}
+    {% endblock %}
+</body>
+</html>
