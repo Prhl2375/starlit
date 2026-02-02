@@ -178,6 +178,19 @@ body {
         padding: 0.25rem 0.5rem;
         font-size: 0.8rem;
     }
+
+    &--icon {
+        padding: 0.25rem 0.4rem;
+        font-size: 0.9rem;
+        background: $color-bg;
+        color: $color-text-muted;
+        border: 1px solid $color-border;
+
+        &:hover {
+            background: $color-border;
+            color: $color-text;
+        }
+    }
 }
 
 .table {
@@ -211,7 +224,7 @@ body {
     }
 
     &__actions-col {
-        width: 150px;
+        width: 220px;
         text-align: right;
     }
 
@@ -314,5 +327,45 @@ body {
     &__price {
         color: $color-accent;
         font-size: 1.25rem;
+    }
+}
+
+// Pagination
+.pagination {
+    display: flex;
+    gap: 0.25rem;
+    margin-top: 1.5rem;
+    justify-content: center;
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid $color-border;
+        border-radius: 4px;
+        text-decoration: none;
+        color: $color-text;
+        font-size: 0.9rem;
+        transition: background 0.2s, border-color 0.2s;
+
+        &:hover {
+            background: #f8f9fa;
+            border-color: $color-accent;
+        }
+
+        &--active {
+            background: $color-accent;
+            color: $color-white;
+            border-color: $color-accent;
+        }
+    }
+
+    &__info {
+        text-align: center;
+        margin-top: 0.75rem;
+        font-size: 0.85rem;
+        color: $color-text-muted;
     }
 }

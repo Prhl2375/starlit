@@ -18,10 +18,11 @@ class CategoryFixtures extends Fixture
             ['name' => 'Books', 'slug' => 'books'],
         ];
 
-        foreach ($categories as $data) {
+        foreach ($categories as $position => $data) {
             $category = new Category();
             $category->setName($data['name']);
             $category->setSlug($data['slug']);
+            $category->setPosition($position);
             $manager->persist($category);
         }
 

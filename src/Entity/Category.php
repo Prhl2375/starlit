@@ -24,6 +24,9 @@ class Category
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
+    #[ORM\Column(options: ['default' => 0])]
+    private int $position = 0;
+
     #[ORM\PrePersist]
     public function setCreatedAtValue(): void
     {
@@ -65,6 +68,17 @@ class Category
     public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
+        return $this;
+    }
+
+    public function getPosition(): int
+    {
+        return $this->position;
+    }
+
+    public function setPosition(int $position): static
+    {
+        $this->position = $position;
         return $this;
     }
 }

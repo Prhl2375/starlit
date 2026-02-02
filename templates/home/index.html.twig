@@ -53,6 +53,12 @@
                     </td>
                     <td class="table__actions">
                         <span class="view-buttons">
+                            <form method="post" action="{{ path('category_move_up', {id: category.id}) }}" style="display: inline;">
+                                <button type="submit" class="btn btn--small btn--icon" title="Move up">&uarr;</button>
+                            </form>
+                            <form method="post" action="{{ path('category_move_down', {id: category.id}) }}" style="display: inline;">
+                                <button type="submit" class="btn btn--small btn--icon" title="Move down">&darr;</button>
+                            </form>
                             <button type="button" class="btn btn--small btn--secondary" onclick="startEdit(this)">Edit</button>
                             <form method="post" action="{{ path('category_delete', {id: category.id}) }}" style="display: inline;">
                                 <input type="hidden" name="_method" value="DELETE">
@@ -75,6 +81,28 @@
             {% endfor %}
         </tbody>
     </table>
+
+    {% if totalPages > 1 %}
+        <div class="pagination">
+            {% if currentPage > 1 %}
+                <a href="{{ path('home', {page: currentPage - 1}) }}" class="pagination__link">&laquo; Prev</a>
+            {% endif %}
+
+            {% for p in 1..totalPages %}
+                {% if p == currentPage %}
+                    <span class="pagination__link pagination__link--active">{{ p }}</span>
+                {% else %}
+                    <a href="{{ path('home', {page: p}) }}" class="pagination__link">{{ p }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if currentPage < totalPages %}
+                <a href="{{ path('home', {page: currentPage + 1}) }}" class="pagination__link">Next &raquo;</a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <p class="pagination__info">Showing {{ categories|length }} of {{ total }} categories</p>
 {% endblock %}
 
 {% block javascripts %}
@@ -85,7 +113,6 @@
             form.style.display = form.style.display === 'none' ? 'block' : 'none';
         }
 
-        // Auto-generate slug from name
         document.getElementById('name').addEventListener('input', function() {
             const slug = this.value
                 .toLowerCase()
@@ -97,11 +124,9 @@
         function startEdit(button) {
             const row = button.closest('tr');
 
-            // Hide display values, show inputs
             row.querySelectorAll('.display-value').forEach(el => el.style.display = 'none');
             row.querySelectorAll('.edit-input').forEach(el => el.style.display = 'inline-block');
 
-            // Toggle buttons
             row.querySelector('.view-buttons').style.display = 'none';
             row.querySelector('.edit-buttons').style.display = 'inline';
         }
@@ -109,17 +134,14 @@
         function cancelEdit(button) {
             const row = button.closest('tr');
 
-            // Show display values, hide inputs
             row.querySelectorAll('.display-value').forEach(el => el.style.display = 'inline');
             row.querySelectorAll('.edit-input').forEach(el => el.style.display = 'none');
 
-            // Reset input values to original
             const nameDisplay = row.querySelector('.cell-name .display-value').textContent;
             const slugDisplay = row.querySelector('.cell-slug .display-value').textContent;
             row.querySelector('.cell-name .edit-input').value = nameDisplay;
             row.querySelector('.cell-slug .edit-input').value = slugDisplay;
 
-            // Toggle buttons
             row.querySelector('.view-buttons').style.display = 'inline';
             row.querySelector('.edit-buttons').style.display = 'none';
         }

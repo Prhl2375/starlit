@@ -13,17 +13,28 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class HomeController extends AbstractController
 {
+    private const ITEMS_PER_PAGE = 5;
+
     #[Route('/', name: 'home')]
-    public function index(CategoryRepository $categoryRepository): Response
+    public function index(Request $request, CategoryRepository $categoryRepository): Response
     {
-        $categories = $categoryRepository->findAll();
+        $page = max(1, $request->query->getInt('page', 1));
+        $limit = self::ITEMS_PER_PAGE;
+
+        $categories = $categoryRepository->findPaginated($page, $limit);
+        $total = $categoryRepository->countAll();
+        $totalPages = (int) ceil($total / $limit);
+
         return $this->render('home/index.html.twig', [
-            'categories' => $categories
+            'categories' => $categories,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'total' => $total,
         ]);
     }
 
     #[Route('/category/create', name: 'category_create', methods: ['POST'])]
-    public function create(Request $request, EntityManagerInterface $em): Response
+    public function create(Request $request, EntityManagerInterface $em, CategoryRepository $categoryRepository): Response
     {
         $name = $request->request->get('name');
         $slug = $request->request->get('slug');
@@ -32,6 +43,7 @@ class HomeController extends AbstractController
             $category = new Category();
             $category->setName($name);
             $category->setSlug($slug);
+            $category->setPosition($categoryRepository->getMaxPosition() + 1);
 
             $em->persist($category);
             $em->flush();
@@ -42,8 +54,8 @@ class HomeController extends AbstractController
         return $this->redirectToRoute('home');
     }
 
-    #[Route('/category', name: 'category_create', methods: ['POST'])]
-    public function store(Request $request, EntityManagerInterface $em): Response
+    #[Route('/category', name: 'category_store', methods: ['POST'])]
+    public function store(Request $request, EntityManagerInterface $em, CategoryRepository $categoryRepository): Response
     {
         $category = new Category();
         $form = $this->createForm(CategoryType::class, $category);
@@ -53,6 +65,7 @@ class HomeController extends AbstractController
             if(!$form->isValid()){
                 return new Response((string)$form->getErrors(true, false), '422');
             }
+            $category->setPosition($categoryRepository->getMaxPosition() + 1);
             $em->persist($category);
             $em->flush();
             $this->addFlash('success', 'Category ' . $category->getName() . ' created.');
@@ -87,6 +100,38 @@ class HomeController extends AbstractController
         $em->remove($category);
         $em->flush();
         $this->addFlash('success', 'Category deleted successfully.');
+
+        $referer = $request->headers->get('referer', $this->generateUrl('home'));
+        return $this->redirect($referer);
+    }
+
+    #[Route('/category/{id}/move-up', name: 'category_move_up', methods: ['POST'])]
+    public function moveUp(Category $category, Request $request, EntityManagerInterface $em, CategoryRepository $categoryRepository): Response
+    {
+        $previous = $categoryRepository->findPreviousByPosition($category->getPosition());
+
+        if ($previous) {
+            $currentPosition = $category->getPosition();
+            $category->setPosition($previous->getPosition());
+            $previous->setPosition($currentPosition);
+            $em->flush();
+        }
+
+        $referer = $request->headers->get('referer', $this->generateUrl('home'));
+        return $this->redirect($referer);
+    }
+
+    #[Route('/category/{id}/move-down', name: 'category_move_down', methods: ['POST'])]
+    public function moveDown(Category $category, Request $request, EntityManagerInterface $em, CategoryRepository $categoryRepository): Response
+    {
+        $next = $categoryRepository->findNextByPosition($category->getPosition());
+
+        if ($next) {
+            $currentPosition = $category->getPosition();
+            $category->setPosition($next->getPosition());
+            $next->setPosition($currentPosition);
+            $em->flush();
+        }
 
         $referer = $request->headers->get('referer', $this->generateUrl('home'));
         return $this->redirect($referer);
